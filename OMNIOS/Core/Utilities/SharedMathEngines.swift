@@ -132,7 +132,7 @@ public enum GeodesicMath {
         let easting = k0 * n * (aa + (1 - t + c) * pow(aa, 3) / 6) + 500_000.0
         var northing = k0 * (m + n * tan(latRad) * (aa*aa/2 + (5 - t + 9*c + 4*c*c) * pow(aa, 4) / 24))
         if lat < 0 { northing += 10_000_000.0 }
-        return String(format: "%d%c %.0fE %.0fN", zone, letters[bandIdx], easting, northing)
+        return String(format: "%d%@ %.0fE %.0fN", zone, String(letters[bandIdx]), easting, northing)
     }
 
     /// NOAA approximate local sunrise/sunset hour (UTC hours) for day-of-year and latitude/longitude.
