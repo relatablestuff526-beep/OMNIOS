@@ -1,0 +1,123 @@
+name: OMNIOS iOS Build, Test & Unsigned IPA
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-test-package:
+    name: Build, Test & Package Unsigned iOS IPA
+    runs-on: macos-15-intel
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inspect Xcode and Simulator runtimes
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes
+
+      - name: Install or verify XcodeGen
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            curl -fsSL "https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip" -o /tmp/xcodegen.zip \
+              && unzip -q -o /tmp/xcodegen.zip -d /tmp \
+              && /tmp/xcodegen/install.sh \
+              || HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install xcodegen
+          fi
+          xcodegen --version
+
+      - name: Generate Xcode Project
+        run: xcodegen generate
+
+      - name: Verify Zero External Dependencies
+        run: |
+          echo "Checking project.yml for external SPM dependencies..."
+          if grep -qi "packages:" project.yml; then
+            echo "::error::Unexpected external packages declared in project.yml"
+            exit 1
+          fi
+          echo "Confirmed: 0 external dependencies (100% Apple native frameworks)."
+
+      - name: Run Unit, Calculation, Security & Persistence Tests
+        run: |
+          SIM_ID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          data = json.load(sys.stdin)['devices']
+          for runtime, devices in sorted(data.items(), reverse=True):
+              if 'iOS' in runtime:
+                  for d in devices:
+                      if d.get('isAvailable') and 'iPhone' in d.get('name', ''):
+                          print(d['udid'])
+                          sys.exit(0)
+          ")
+          echo "Using Simulator UDID: $SIM_ID"
+          xcodebuild test \
+            -project OMNIOS.xcodeproj \
+            -scheme OMNIOS \
+            -destination "platform=iOS Simulator,id=$SIM_ID" \
+            -only-testing:OMNIOSTests \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Build Unsigned Release App (arm64 iOS Device)
+        run: |
+          xcodebuild build \
+            -project OMNIOS.xcodeproj \
+            -scheme OMNIOS \
+            -sdk iphoneos \
+            -configuration Release \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CONFIGURATION_BUILD_DIR="$PWD/build/Release-iphoneos"
+
+      - name: Package Unsigned IPA & SHA-256 Checksum
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/Release-iphoneos/OMNIOS.app build/ipa/Payload/
+          cd build/ipa
+          zip -r -q ../../OMNIOS-unsigned.ipa Payload
+          cd ../..
+          shasum -a 256 OMNIOS-unsigned.ipa | tee OMNIOS-unsigned.ipa.sha256
+          ls -lh OMNIOS-unsigned.ipa OMNIOS-unsigned.ipa.sha256
+
+      - name: Write Build Summary
+        run: |
+          SHA=$(awk '{print $1}' OMNIOS-unsigned.ipa.sha256)
+          SIZE=$(ls -lh OMNIOS-unsigned.ipa | awk '{print $5}')
+          {
+            echo "## OMNIOS Unsigned iOS Build Summary"
+            echo "- **Runner**: \`macos-15-intel\`"
+            echo "- **Deployment Target**: iOS 17.0+"
+            echo "- **External Dependencies**: 0 (Apple native frameworks only)"
+            echo "- **Artifact**: \`OMNIOS-unsigned.ipa\` ($SIZE)"
+            echo "- **SHA-256**: \`$SHA\`"
+            echo "- **Signing**: Unsigned (\`CODE_SIGNING_ALLOWED=NO\`)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Unsigned IPA & Checksum Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: OMNIOS-unsigned-ipa
+          path: |
+            OMNIOS-unsigned.ipa
+            OMNIOS-unsigned.ipa.sha256
+
+      - name: Publish GitHub Release (on tags)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            OMNIOS-unsigned.ipa
+            OMNIOS-unsigned.ipa.sha256
+          generate_release_notes: true

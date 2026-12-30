@@ -1,0 +1,25 @@
+{
+  "project": "OMNIOS",
+  "version": "1.0.0",
+  "minimumOS": "iOS 17.0",
+  "swiftVersion": "5.10",
+  "externalDependencies": 0,
+  "apiKeysRequired": 0,
+  "totalDivisionsRegistered": 68,
+  "coreDivisions": 60,
+  "expansionDivisions": 8,
+  "buildVerification": {
+    "authoredOn": "Ubuntu 24.04 Linux (no swiftc / xcodebuild available locally)",
+    "staticAuditPassed": true,
+    "ciBuildPassed": false,
+    "unitTestsPassed": false,
+    "uiTestsPassed": false,
+    "unsignedIPABuilt": false,
+    "sha256": null
+  },
+  "statusSummary": {
+    "implementedPendingCI": 68,
+    "optInHardwareFrameworks": ["HealthKit", "HomeKit", "CoreLocation", "CoreMotion", "Camera", "Microphone", "Speech", "Notifications"],
+    "notImplemented": []
+  }
+}

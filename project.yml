@@ -1,0 +1,170 @@
+name: OMNIOS
+options:
+  bundleIdPrefix: com.omnios
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "16.0"
+  generateEmptyDirectories: true
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+    CODE_SIGN_IDENTITY: ""
+    ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+
+targets:
+  OMNIOS:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: OMNIOS
+        excludes:
+          - "**/*.md"
+    info:
+      path: OMNIOS/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: OMNIOS
+        CFBundleName: OMNIOS
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen:
+          UIColorName: ""
+          UIImageName: ""
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        ITSAppUsesNonExemptEncryption: false
+        NSFaceIDUsageDescription: "OMNIOS uses Face ID to unlock your local VaultOS encrypted storage and protect sensitive records."
+        NSCameraUsageDescription: "OMNIOS uses the camera only when you scan documents, OCR text, QR codes, or barcodes locally on-device."
+        NSPhotoLibraryUsageDescription: "OMNIOS accesses photos you explicitly select for image editing, EXIF inspection, or importing into your local vault."
+        NSPhotoLibraryAddUsageDescription: "OMNIOS saves processed images only when you explicitly choose to export them to your Photos library."
+        NSLocationWhenInUseUsageDescription: "OMNIOS uses your location on demand for compass heading, GPS coordinates, altitude, and geodesic tools."
+        NSMicrophoneUsageDescription: "OMNIOS uses the microphone only when you record voice memos or audio in Audio Studio."
+        NSMotionUsageDescription: "OMNIOS uses motion sensors on demand for compass calibration, leveling, and device diagnostics."
+        NSHealthShareUsageDescription: "OMNIOS reads HealthKit records only if you enable optional integration in the Device Integration Center."
+        NSHealthUpdateUsageDescription: "OMNIOS writes workout or wellness records to HealthKit only when you explicitly request it."
+        NSHomeKitUsageDescription: "OMNIOS accesses HomeKit accessories only if you enable optional integration in Home & Household."
+        NSSpeechRecognitionUsageDescription: "OMNIOS uses on-device speech utilities only when you activate transcription in Language Lab."
+        NSLocalNetworkUsageDescription: "OMNIOS inspects local network status only when you run manual diagnostics."
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: "OMNIOS Document"
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - public.json
+              - public.comma-separated-values-text
+              - com.adobe.pdf
+              - public.plain-text
+              - public.data
+    settings:
+      base:
+        PRODUCT_NAME: OMNIOS
+        PRODUCT_BUNDLE_IDENTIFIER: com.omnios.platform
+        INFOPLIST_FILE: OMNIOS/Resources/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        SWIFT_EMIT_LOC_STRINGS: "NO"
+      configs:
+        Debug:
+          ENABLE_TESTABILITY: "YES"
+          SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+        Release:
+          ENABLE_TESTABILITY: "NO"
+          SWIFT_OPTIMIZATION_LEVEL: "-O"
+    dependencies:
+      - target: OMNIOSWidgets
+        embed: true
+
+  OMNIOSWidgets:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: OMNIOSWidgets
+    info:
+      path: OMNIOS/Resources/OMNIOSWidgets-Info.plist
+      properties:
+        CFBundleDisplayName: "OMNIOS Widgets"
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_NAME: OMNIOSWidgets
+        PRODUCT_BUNDLE_IDENTIFIER: com.omnios.platform.widgets
+        INFOPLIST_FILE: OMNIOS/Resources/OMNIOSWidgets-Info.plist
+        SKIP_INSTALL: "YES"
+
+  OMNIOSTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: Tests/OMNIOSTests
+    dependencies:
+      - target: OMNIOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.omnios.platform.tests
+        GENERATE_INFOPLIST_FILE: "YES"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/OMNIOS.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/OMNIOS"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+  OMNIOSUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: Tests/OMNIOSUITests
+    dependencies:
+      - target: OMNIOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.omnios.platform.uitests
+        GENERATE_INFOPLIST_FILE: "YES"
+        TEST_TARGET_NAME: OMNIOS
+
+schemes:
+  OMNIOS:
+    build:
+      targets:
+        OMNIOS: all
+        OMNIOSWidgets: all
+        OMNIOSTests: [test]
+        OMNIOSUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: true
+      targets:
+        - name: OMNIOSTests
+        - name: OMNIOSUITests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

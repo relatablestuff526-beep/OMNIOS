@@ -1,0 +1,21 @@
+# Xcode & Build Artifacts
+*.xcodeproj/
+*.xcworkspace/
+build/
+DerivedData/
+*.ipa
+*.ipa.sha256
+*.dSYM.zip
+*.dSYM
+
+# macOS / Editor
+.DS_Store
+*.swp
+*~
+xcuserdata/
+*.xcuserstate
+
+# Temp / Logs
+*.log
+tmp/
+.swiftpm/
