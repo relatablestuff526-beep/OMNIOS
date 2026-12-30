@@ -188,7 +188,6 @@ public struct ExpansionDivisionView: View {
             }
         case .dbNetAdmin:
             let info = NetworkAdminMath.calculateCIDR(cidrInput)
-            func rwx(_ n: Int) -> String { "\((n&4) != 0 ? "r" : "-")\((n&2) != 0 ? "w" : "-")\((n&1) != 0 ? "x" : "-")" }
             OMNIOSCard(accent: OMNIOSColors.cyan) {
                 VStack(alignment: .leading, spacing: 8) {
                     OMNIOSSectionHeader("IPv4 CIDR Subnet Calculator")
@@ -235,5 +234,9 @@ public struct ExpansionDivisionView: View {
                 }
             }
         }
+    }
+
+    private func rwx(_ n: Int) -> String {
+        "\((n & 4) != 0 ? "r" : "-")\((n & 2) != 0 ? "w" : "-")\((n & 1) != 0 ? "x" : "-")"
     }
 }
