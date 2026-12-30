@@ -45,7 +45,9 @@ public struct CalculatorScienceView: View {
     // Chemistry
     @State private var chemFormula = "C6H12O6"
     @State private var elementQuery = ""
-    @State private var c1: Double = 1.0, v1: Double = 50, c2: Double = 0.25
+    @State private var c1: Double = 1.0
+    @State private var v1: Double = 50
+    @State private var c2: Double = 0.25
 
     // Data Lab
     @State private var csvData = "x,y\n1,2.1\n2,3.9\n3,6.2\n4,7.8\n5,10.3"

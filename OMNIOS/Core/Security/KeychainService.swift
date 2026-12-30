@@ -15,7 +15,7 @@ public enum KeychainError: LocalizedError {
 }
 
 public enum KeychainService {
-    private static let defaultService = "com.omnios.platform.vault"
+    public static let defaultService = "com.omnios.platform.vault"
     private static let masterKeyAccount = "vault.master.key.v1"
 
     public static func save(_ data: Data, account: String, service: String = defaultService) throws {

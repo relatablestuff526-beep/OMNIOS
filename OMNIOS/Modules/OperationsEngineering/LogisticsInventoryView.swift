@@ -11,7 +11,9 @@ public struct LogisticsInventoryView: View {
     @State private var cost = "0"
     @State private var domain = "Warehouse"
     @State private var barcodeMode = "QR"
-    @State private var dimL: Double = 16, dimW: Double = 12, dimH: Double = 10
+    @State private var dimL: Double = 16
+    @State private var dimW: Double = 12
+    @State private var dimH: Double = 10
 
     public init() {}
 
