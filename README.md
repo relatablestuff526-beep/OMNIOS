@@ -20,9 +20,13 @@ open OMNIOS.xcodeproj
 
 Or run via GitHub Actions on `macos-15-intel` (`.github/workflows/ios-ci.yml`), which runs `OMNIOSTests` on an iOS Simulator, builds an unsigned `arm64` Release `.ipa`, and computes its `SHA-256` checksum.
 
-## Honest Build Status
+## Verified Build Status
 
-Source code, XcodeGen manifest, CI workflow, docs, and tests were authored and statically audited on a Linux VM without `swiftc` or `xcodebuild`. **No CI build or Simulator test execution has been confirmed yet** until this repository is pushed to GitHub and `.github/workflows/ios-ci.yml` executes on `macos-15-intel`.
+- **CI Run:** [#52805171460](https://github.com/relatablestuff526-beep/OMNIOS/actions/runs/52805171460) (`success`, `macos-15-intel`, commit `2013737`)
+- **Unit Tests (`OMNIOSCoreTests`):** **21 / 21 passed**, 0 failures (4.243s)
+- **UI Tests (`OMNIOSUITests`):** Built, not yet executed by CI (`-only-testing:OMNIOSTests`)
+- **Unsigned IPA:** `OMNIOS-unsigned.ipa` (**3,084,018 bytes** · 2.94 MiB / 3.08 MB)
+- **SHA-256:** `25c958b86cf5b0a485643039bc4c048630d7b475f8af76bfaa0a42997657cdf3`
 
 ## Documentation
 

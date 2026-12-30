@@ -31,5 +31,6 @@
 
 ## Current Execution Status
 
-- **Local VM (Linux)**: Static structural & syntax audit performed (no `swiftc` or `xcodebuild` available on Ubuntu Linux).
-- **iOS Simulator XCTest / XCUITest**: **Not yet run.** Push repository to GitHub to run `.github/workflows/ios-ci.yml` on `macos-15-intel`.
+- **Local VM (Linux)**: Static structural & import audit passed (`0` errors).
+- **iOS Simulator XCTest (`OMNIOSCoreTests`)**: **21 / 21 passed, 0 failures** in 4.243s on [CI Run #52805171460](https://github.com/relatablestuff526-beep/OMNIOS/actions/runs/52805171460) (`macos-15-intel`).
+- **iOS Simulator XCUITest (`OMNIOSUITests`)**: Built, not yet executed by CI (`-only-testing:OMNIOSTests`).

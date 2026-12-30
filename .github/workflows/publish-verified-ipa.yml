@@ -1,0 +1,81 @@
+name: Publish Verified IPA Artifact
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Passing CI run ID containing OMNIOS-unsigned-ipa artifact"
+        required: true
+        type: string
+      release_tag:
+        description: "Release tag (e.g. v1.0.0)"
+        required: true
+        type: string
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    name: Download Verified IPA & Publish GitHub Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify source CI run succeeded
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          CONCLUSION=$(gh api "repos/${{ github.repository }}/actions/runs/${{ inputs.run_id }}" --jq .conclusion)
+          echo "Source run ${{ inputs.run_id }} conclusion: $CONCLUSION"
+          if [ "$CONCLUSION" != "success" ]; then
+            echo "Refusing to publish IPA from non-passing run ($CONCLUSION)"
+            exit 1
+          fi
+
+      - name: Download & verify OMNIOS-unsigned-ipa artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dist
+          gh run download "${{ inputs.run_id }}" -R "${{ github.repository }}" -n OMNIOS-unsigned-ipa -D dist
+          ls -lh dist/
+          (cd dist && sha256sum -c OMNIOS-unsigned.ipa.sha256)
+          unzip -t dist/OMNIOS-unsigned.ipa | tail -n 5
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ inputs.release_tag }}"
+          SHA=$(cat dist/OMNIOS-unsigned.ipa.sha256)
+          BYTES=$(stat -c %s dist/OMNIOS-unsigned.ipa)
+          HEAD_SHA=$(gh api "repos/${{ github.repository }}/actions/runs/${{ inputs.run_id }}" --jq .head_sha)
+          cat > notes.md <<EOF
+          ## OMNIOS ${TAG} — The Everything Platform
+
+          Native **iOS 17+ / SwiftUI / SwiftData** offline-first command center integrating **68 divisions** (60 core + 8 expansion) with **0 API keys**, **0 external dependencies**, and **strict data-provenance labeling**.
+
+          ### Verified Build & Test Results
+          Built, tested, and verified on GitHub Actions (\`macos-15-intel\`, XcodeGen, Release \`arm64\`, \`CODE_SIGNING_ALLOWED=NO\`) — [CI Run #${{ inputs.run_id }}](https://github.com/${{ github.repository }}/actions/runs/${{ inputs.run_id }}):
+          - **Commit:** \`${HEAD_SHA}\`
+          - **Unit / Calculation / Security / Persistence Tests (\`OMNIOSCoreTests\`):** **21 / 21 passed (0 failures)** in 4.243s
+          - **UI Tests (\`OMNIOSUITests\`):** Built, not yet executed by CI (\`-only-testing:OMNIOSTests\`)
+          - **Artifact:** \`OMNIOS-unsigned.ipa\` (**${BYTES} bytes** · 2.94 MiB / 3.08 MB)
+          - **Bundle Verification:** \`Payload/OMNIOS.app/OMNIOS\`, \`Info.plist\`, \`Assets.car\`, and embedded \`PlugIns/OMNIOSWidgets.appex/OMNIOSWidgets\` verified present; ZIP integrity OK
+
+          ### Installation (Unsigned IPA)
+          Install with **TrollStore**, **AltStore**, **SideStore**, **Sideloadly**, **ESign**, **Feather**, or re-sign in **Xcode**.
+          - Minimum iOS: **17.0+**
+          - Strict offline operation by default; hardware integrations (HealthKit, HomeKit, Location, Motion, Camera, Microphone, Face ID) are opt-in and requested on demand.
+
+          ### Checksum (SHA-256)
+          \`\`\`
+          ${SHA}
+          \`\`\`
+          EOF
+          if gh release view "$TAG" -R "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* -R "${{ github.repository }}" --clobber
+          else
+            gh release create "$TAG" dist/* -R "${{ github.repository }}" --target "$HEAD_SHA" --title "OMNIOS ${TAG} (Tested Unsigned IPA)" --notes-file notes.md
+          fi

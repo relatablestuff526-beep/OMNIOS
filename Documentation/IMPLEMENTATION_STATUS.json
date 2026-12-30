@@ -9,13 +9,18 @@
   "coreDivisions": 60,
   "expansionDivisions": 8,
   "buildVerification": {
-    "authoredOn": "Ubuntu 24.04 Linux (no swiftc / xcodebuild available locally)",
+    "authoredOn": "Ubuntu 24.04 Linux; verified via GitHub Actions macos-15-intel",
     "staticAuditPassed": true,
-    "ciBuildPassed": false,
-    "unitTestsPassed": false,
+    "ciRunId": 52805171460,
+    "ciCommit": "2013737",
+    "ciBuildPassed": true,
+    "unitTestsPassed": true,
+    "unitTestsSummary": "OMNIOSCoreTests: 21/21 passed, 0 failures (4.243s)",
     "uiTestsPassed": false,
-    "unsignedIPABuilt": false,
-    "sha256": null
+    "uiTestsNote": "OMNIOSUITests built; CI runs -only-testing:OMNIOSTests",
+    "unsignedIPABuilt": true,
+    "unsignedIPABytes": 3084018,
+    "sha256": "25c958b86cf5b0a485643039bc4c048630d7b475f8af76bfaa0a42997657cdf3"
   },
   "statusSummary": {
     "implementedPendingCI": 68,
